@@ -19,7 +19,7 @@ const MAX_GRADE := 10
 const MIN_GRADE := 6
 
 ## The 8 semesters, in order.
-var campaign: CampaignData = preload("res://data/campaign.tres")
+var campaign: CampaignData
 ## Position of the chosen world inside campaign.worlds (0 = first semester).
 var world_index := 0
 ## Position of the chosen level inside the world's levels (0 = level 1).
@@ -29,6 +29,12 @@ var level_index := 0
 ## memory, so it is off again every time the game starts. Change it with
 ## set_debug_unlock_all(), which also stops ProgressRepository from saving.
 var debug_unlock_all := false
+
+
+func _enter_tree() -> void:
+	# Campaign scenes also use autoloads. Load them after the scripts compile,
+	# before ProgressRepository reads the campaign to restore the saved game.
+	campaign = load("res://data/campaign.tres")
 
 
 ## Grade of a won level: 10 minus one point per Extraordinario used, never below 6.
