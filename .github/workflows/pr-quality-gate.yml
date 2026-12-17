@@ -44,8 +44,11 @@ jobs:
           chmod +x godot
       # Importing compiles every script and loads every resource: a parse error,
       # a missing class or a broken resource shows up here.
+      # In a fresh checkout the first import loads the UI theme (project.godot) before
+      # its font is imported, which logs a false error. The second pass is the real check.
       - name: Import project and check for errors
         run: |
+          ./godot --headless --path . --import > first-import.log 2>&1 || true
           ./godot --headless --path . --import 2>&1 | tee import.log
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load|ERROR: Cannot open|Failed loading resource" import.log; then
             echo "::error::Godot reported errors while importing the project"
