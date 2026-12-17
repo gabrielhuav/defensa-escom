@@ -14,6 +14,14 @@ Este repositorio es el **fork del profesor** (`gabrielhuav/defensa-escom`, remot
 
 ## Reglas para trabajar aquí
 
+- **`main` solo cambia mediante pull request.** El ruleset «main - PR y aprobacion del propietario» lo exige:
+  - aprobación de Gabriel como dueño (`.github/CODEOWNERS`);
+  - conversaciones resueltas;
+  - los checks `project-integrity` y `godot-import` del workflow `PR Quality Gate` en verde;
+  - sin borrar la rama ni hacer push forzado.
+  Trabaja en una rama (`feature/…`, `fix/…`, `sync/upstream-…`), haz push de esa rama y abre el PR contra `main` del fork. No fusiones un PR sin que Gabriel lo diga.
+- Antes de abrir un PR, corre `python tools/validate_project.py`.
+
 - Gabriel inicia sesión y escribe todas las contraseñas. No escribas, pidas ni muestres secretos, y no abras archivos que los contengan.
 - Pide su confirmación justo antes de enviar a revisión, publicar, aceptar acuerdos, abrir un PR en el repo de los alumnos o cambiar de cuenta.
 - Haz los commits a nombre de Gabriel y **sin coautoría de IA**.
@@ -37,11 +45,14 @@ Estos cambios conviene proponerlos a los alumnos con un PR, pidiendo antes permi
 
 ## Mantener los dos repos al día
 
-1. **Traer lo de los alumnos:**
+1. **Traer lo de los alumnos**, también mediante PR:
    ```
    git fetch upstream
+   git switch -c sync/upstream-AAAA-MM-DD origin/main
    git merge upstream/main
+   git push -u origin sync/upstream-AAAA-MM-DD
    ```
+   Después abre el PR contra `main` del fork.
    Hasta hoy, el `main` de los alumnos está completo dentro del fork; su último cambio es del 12 de noviembre (v1.6 y el desbloqueo de prueba).
 2. **Después de cada merge**, revisa que ningún `.tscn`, `.tres` o `.gd` tenga `\r`. En Windows con `core.autocrlf=true`, Godot dibuja el CRLF de los textos como doble salto de línea; la copia de Gabriel tiene `* text=auto eol=lf` en `.git/info/attributes`. Luego corre `godot --headless --path . --import`.
 3. **Si hay contenido nuevo**, revisa si cambia la ficha de Play, las capturas, la privacidad o las respuestas del cuestionario IARC antes de compilar otro AAB.

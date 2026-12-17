@@ -1,0 +1,53 @@
+name: PR Quality Gate
+
+# Runs on every pull request to main and on pushes to main.
+# main only changes through pull requests (ruleset "main - PR y aprobacion del propietario"),
+# and both jobs must pass before merging.
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  project-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # LF line endings, existing res:// paths, Play preset (package, version code,
+      # VIBRATE only, no passwords) and no signing keys in git.
+      - name: Validate project
+        run: python tools/validate_project.py
+
+  godot-import:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" godot
+          chmod +x godot
+      # Importing compiles every script and loads every resource: a parse error,
+      # a missing class or a broken resource shows up here.
+      - name: Import project and check for errors
+        run: |
+          ./godot --headless --path . --import 2>&1 | tee import.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load|ERROR: Cannot open|Failed loading resource" import.log; then
+            echo "::error::Godot reported errors while importing the project"
+            exit 1
+          fi
